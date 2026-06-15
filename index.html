@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSC Legal Studies — Past Exam Question Generator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1a2340;--navy2:#253060;--gold:#c9a84c;--gold-light:#f5ecd4;--cream:#faf8f4;--white:#ffffff;--text:#1a2340;--muted:#6b7a99;--border:#e2ddd4;--r:10px}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+header{background:var(--navy);color:white;padding:1.75rem 2.5rem 1.5rem;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.header-left{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+header h1{font-family:'DM Serif Display',serif;font-size:1.9rem;font-weight:400;color:white;line-height:1.15}
+.header-rule{width:44px;height:2px;background:var(--gold);margin-top:8px}
+.hdr-stats{display:flex;gap:12px;flex-shrink:0}
+.stat-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:8px 16px;text-align:center}
+.stat-chip .num{font-size:1.4rem;font-weight:600;color:var(--gold);display:block;line-height:1}
+.stat-chip .lbl{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.controls{background:var(--white);border-bottom:1px solid var(--border);padding:0 2.5rem;display:flex;align-items:center;flex-wrap:wrap}
+.topic-tabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1}
+.topic-tabs::-webkit-scrollbar{display:none}
+.tab{padding:13px 16px;font-size:13px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2.5px solid transparent;cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--navy);border-bottom-color:var(--gold)}
+.ctrl-divider{width:1px;height:36px;background:var(--border);margin:0 12px}
+.filter-group{display:flex;align-items:center;gap:8px;padding:8px 0;flex-shrink:0}
+.filter-group label{font-size:12px;color:var(--muted);white-space:nowrap}
+select{font-family:'Inter',sans-serif;font-size:13px;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--white);color:var(--text);cursor:pointer}
+main{flex:1;padding:2rem 2.5rem;max-width:860px;width:100%;margin:0 auto}
+.timer-bar{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:.75rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer-display{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--navy);min-width:60px}
+.timer-display.warn{color:#c0392b}
+.timer-lbl{font-size:13px;color:var(--muted);flex:1}
+.timer-btns{display:flex;gap:8px}
+.q-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.25rem;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.q-card-top{padding:1.25rem 1.5rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.topic-pill{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:4px 12px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.pill-crime{background:#ddeeff;color:#1a4a7a}
+.pill-hr{background:#d4f5e9;color:#0d5c3a}
+.pill-family{background:#fde8f0;color:#7a1f46}
+.pill-world{background:#fef3da;color:#7a5010}
+.q-meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.marks-chip{background:var(--gold-light);color:#7a5c10;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px}
+.q-type-lbl{font-size:12px;color:var(--muted)}
+.year-lbl{font-size:12px;font-weight:500;color:var(--navy)}
+.q-card-body{padding:1.75rem 1.5rem}
+.q-text{font-family:'DM Serif Display',serif;font-size:1.3rem;line-height:1.55;color:var(--navy)}
+.nesa-note{margin-top:1rem;font-size:12px;color:var(--muted)}
+.nesa-note a{color:var(--muted);text-decoration:underline}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem}
+.btn{padding:10px 20px;border-radius:var(--r);font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--text);font-family:'Inter',sans-serif;transition:background .12s}
+.btn:hover{background:#f0ece5}
+.btn-primary{background:var(--navy);color:white;border-color:var(--navy)}
+.btn-primary:hover{background:var(--navy2)}
+.btn-gold{background:var(--gold);color:var(--navy);border-color:var(--gold);font-weight:600}
+.btn-gold:hover{background:#b8943e}
+.response-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:1.5rem}
+.rp-header{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.rp-icon{width:30px;height:30px;background:var(--gold-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.rp-title{font-size:14px;font-weight:600;color:var(--navy)}
+.rp-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.rp-body{padding:1.25rem 1.5rem}
+.ans-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+textarea{width:100%;min-height:150px;font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:12px 14px;resize:vertical;background:var(--cream);transition:border-color .15s;outline:none}
+textarea:focus{border-color:#8899cc;background:var(--white)}
+textarea::placeholder{color:#bbc}
+.rp-actions{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.word-count{font-size:12px;color:var(--muted);margin-left:auto}
+.nesa-reveal{margin-top:1.25rem;border-top:1px solid var(--border);padding-top:1.25rem;display:none}
+.nesa-reveal.open{display:block;animation:fadeIn .3s ease}
+.nesa-reveal-header{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.nesa-badge{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:20px;background:#fef3da;color:#7a5010}
+.fb-section{margin-bottom:1.1rem}
+.fb-section:last-child{margin-bottom:0}
+.fb-heading{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb-heading.green{color:#0d5c3a}
+.fb-heading.amber{color:#7a5010}
+.fb-content{font-size:13.5px;line-height:1.7;color:var(--text)}
+.fb-content ul{padding-left:1.2rem}
+.fb-content li{margin-bottom:5px}
+.fb-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)}
+.fb-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:6px 14px;border-radius:var(--r);border:1px solid var(--border);background:var(--cream);color:var(--text);text-decoration:none;transition:background .12s}
+.fb-link:hover{background:#e8e4dc}
+.no-feedback{font-size:13px;color:var(--muted);font-style:italic}
+.progress-wrap{padding-top:1.25rem;border-top:1px solid var(--border);margin-bottom:2rem}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.progress-bar{height:4px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:4px;transition:width .4s ease}
+.empty{padding:3rem 0;text-align:center;color:var(--muted);font-size:15px}
+footer{text-align:center;padding:1.25rem;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+@media(max-width:640px){header{padding:1.25rem}header h1{font-size:1.4rem}.controls{padding:0 1rem}main{padding:1.25rem}.q-card-top,.q-card-body,.rp-body,.rp-header{padding:1rem}.q-text{font-size:1.1rem}.hdr-stats{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <span class="eyebrow">HSC Legal Studies — Past Exams 2014–2025</span>
+    <h1>Question Generator</h1>
+    <div class="header-rule"></div>
+  </div>
+  <div class="hdr-stats">
+    <div class="stat-chip"><span class="num" id="stat-total">0</span><div class="lbl">questions</div></div>
+    <div class="stat-chip"><span class="num">12</span><div class="lbl">years</div></div>
+    <div class="stat-chip"><span class="num">4</span><div class="lbl">topics</div></div>
+  </div>
+</header>
+<div class="controls">
+  <div class="topic-tabs" id="topic-tabs"></div>
+  <div class="ctrl-divider"></div>
+  <div class="filter-group"><label for="year-select">Year</label><select id="year-select"><option value="all">All years</option></select></div>
+  <div class="filter-group"><label for="type-select">Type</label><select id="type-select"><option value="all">All types</option><option value="Short answer">Short answer</option><option value="Extended">Extended response</option></select></div>
+</div>
+<main>
+  <div class="timer-bar">
+    <span class="timer-display" id="timer-display">0:00</span>
+    <span class="timer-lbl">Response timer — for timed practice</span>
+    <div class="timer-btns">
+      <button class="btn" id="timer-start-btn" onclick="toggleTimer()">Start</button>
+      <button class="btn" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+  <div id="q-card-wrap">
+    <div class="q-card" id="q-card">
+      <div class="q-card-top">
+        <span class="topic-pill" id="q-pill"></span>
+        <div class="q-meta"><span class="year-lbl" id="q-year"></span><span class="q-type-lbl" id="q-type"></span><span class="marks-chip" id="q-marks"></span></div>
+      </div>
+      <div class="q-card-body">
+        <p class="q-text" id="q-text"></p>
+        <p class="nesa-note">Source: <a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/legal-studies" target="_blank">NESA HSC Legal Studies Exam Papers</a></p>
+      </div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="nextQuestion()">&#8635;&nbsp; New question</button>
+    <button class="btn btn-gold" onclick="markSeen()">&#10003;&nbsp; Mark as done</button>
+    <button class="btn" onclick="resetSeen()">Reset seen</button>
+  </div>
+  <div class="response-panel">
+    <div class="rp-header">
+      <div class="rp-icon">&#9998;</div>
+      <div><div class="rp-title">Your practice response</div><div class="rp-sub">Write your answer, then reveal official NESA marking centre feedback</div></div>
+    </div>
+    <div class="rp-body">
+      <div class="ans-label">Your response</div>
+      <textarea id="student-answer" placeholder="Write your response here before revealing the feedback&#8230;" oninput="updateWordCount()"></textarea>
+      <div class="rp-actions">
+        <button class="btn btn-gold" onclick="showFeedback()">Reveal NESA feedback</button>
+        <button class="btn" onclick="clearAnswer()">Clear</button>
+        <span class="word-count" id="word-count">0 words</span>
+      </div>
+      <div class="nesa-reveal" id="nesa-reveal">
+        <div class="nesa-reveal-header"><span class="nesa-badge">NESA Marking Centre Feedback</span></div>
+        <div id="nesa-content"></div>
+      </div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span id="progress-text">Questions seen</span><span id="progress-frac">0 / 0</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</main>
+<footer>HSC Legal Studies Past Exam Question Generator &nbsp;|&nbsp; Questions &amp; feedback sourced from NESA 2014&ndash;2025 &nbsp;|&nbsp; For classroom use</footer>
+<script>
+const MG={2025:"2025-11/2025-hsc-legal-studies-mg.pdf",2024:"2025-05/2024-hsc-legal-studies-mg.pdf",2023:"2025-05/2023-hsc-legal-studies-mg.pdf",2022:"2025-05/2022-hsc-legal-studies-mg.pdf",2021:"2025-05/2021-hsc-legal-studies-mg.pdf",2020:"2025-05/2020-hsc-legal-studies-mg.pdf",2019:"2025-05/2019-hsc-legal-studies-mg.pdf",2018:"2025-05/2018-hsc-legal-studies-mg.pdf",2017:"2025-05/2017-hsc-legal-studies-mg.pdf",2016:"2025-05/2016-hsc-legal-studies-mg.pdf",2015:"2025-05/2015-hsc-legal-studies-mg.pdf",2014:"2025-05/2014-hsc-legal-studies-mg.pdf"};
+const BASE="https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/legal-studies/";
+const MG_BASE="https://www.nsw.gov.au/sites/default/files/noindex/";
+const Q=[
+// CRIME
+{y:2025,t:"Crime",k:"Short answer",m:4,q:"Identify and describe TWO ways that police can gather evidence in relation to domestic and transnational crime.",b:["Applied knowledge specific to both transnational and domestic crime","Analysed the ability of legal measures to protect community interests including safety of victims and need for law reform","Used and integrated a wide variety of examples, such as BOCSAR statistics and media articles"],i:["Making clear the link between the area of knowledge and the implications for protection of the community","Ensuring all elements of the question are addressed, including reference to both domestic AND transnational crime"]},
+{y:2025,t:"Crime",k:"Extended response",m:15,q:"Assess the effectiveness of legal measures in protecting community interests in relation to BOTH domestic and transnational crime.",b:["Applied knowledge and understanding specific to both transnational and domestic crime","Analysed the ability of legal measures to protect community interests, for example, safety of the victim and need for law reform","Used and integrated a wide variety of examples such as BOCSAR statistics and media articles"],i:["Making clear the link between the area of knowledge and the implications for the protection of the community","Ensuring all elements of the question are addressed, for example reference to domestic AND transnational crimes"]},
+{y:2024,t:"Crime",k:"Extended response",m:15,q:"Assess the extent to which the criminal trial process and the sentencing process provide justice for adult offenders.",b:["Identified and applied knowledge and understanding specific to both the criminal trial and sentencing process","Made a clear judgement of the extent to which both processes provide justice specifically for adult offenders","Linked and supported judgements with a variety of relevant examples","Demonstrated depth of knowledge and understanding about how well justice is achieved for adult offenders throughout the response"],i:["Carefully using content related to the specified syllabus areas","Making explicit and qualified judgments supported by content and explored using examples","Using legal terminology and providing a sustained and logical response"]},
+{y:2023,t:"Crime",k:"Extended response",m:15,q:"To what extent can courts encourage compliance with criminal law?",b:["Evaluated the features of specific courts such as the Drug Court and the way in which they encourage compliance with criminal law","Made a clear judgement of the extent to which courts can encourage compliance supported by a range of relevant legislation, cases, media, international instruments and documents","Proposed alternatives to courts such as circle sentencing and diversionary programs and explained why they encourage compliance more effectively than courts"],i:["Sustaining the response so that a detailed exploration of a range of syllabus components is possible","Carefully justifying the assessment of extent using evidence throughout the response"]},
+{y:2022,t:"Crime",k:"Extended response",m:15,q:"'The law is effective in balancing individual rights and community interests when it comes to criminal law reform.' Assess this statement with reference to ONE criminal law reform.",b:["Provided clearly reasoned judgements that articulate the balancing of individual rights and community interests","Made a clear judgement supported by a range of legislation, cases, media, international instruments and documents","Engaged with the concept of law reform as a mechanism of or need for change","Demonstrated knowledge of law reform through reference to appropriate examples"],i:["Ensuring the response includes examples of criminal law reform and the balancing of individual rights and community interests","Linking the response to the stimulus and the question","Strengthening the reason or justification for the judgement"]},
+{y:2021,t:"Crime",k:"Short answer",m:5,q:"Describe TWO factors that a judge must consider when sentencing an adult offender.",b:["Demonstrated a clear understanding of achieving justice through both criminal processes and institutions","Referred to aspects of criminal processes and institutions, such as crime prevention measures, restorative justice methods, sentencing and post-sentencing considerations"],i:["Ensuring the response focuses on the relevant areas of the syllabus connected to punishment and crime prevention","Choosing paragraph ideas that allow in-depth exploration of punishment and prevention in the context of the criminal justice system"]},
+{y:2021,t:"Crime",k:"Extended response",m:15,q:"Assess the effectiveness of the criminal justice system in achieving justice for either victims or offenders.",b:["Demonstrated a clear understanding of achieving justice through both criminal processes and institutions","Provided a determination on the ability of the legal system to punish offenders rather than prevent crime","Referred to aspects of criminal processes and institutions, such as crime prevention measures, restorative justice methods, sentencing and post-sentencing considerations","Made a clear assessment supported by relevant legislation, cases, media, international instruments, and documents such as statistical evidence"],i:["Ensuring the response focuses on the relevant areas of the syllabus connected to punishment, crime prevention, criminal processes, and institutions","Writing with sustained connections to justice for relevant parties"]},
+{y:2020,t:"Crime",k:"Short answer",m:4,q:"Outline the legal rights of a suspect during police questioning.",b:["Demonstrated a clear understanding of the elements within the criminal trial process","Presented a determination on 'extent' by qualifying how reforms reflect society's moral and ethical standards","Demonstrated how factors such as fairness, equality and upholding the presumption of innocence provide a measure of moral and ethical standards"],i:["Ensuring the response focuses on the relevant areas of the syllabus addressed in the question","Writing with integrated connections to the relevant content areas"]},
+{y:2020,t:"Crime",k:"Extended response",m:15,q:"Evaluate the effectiveness of the criminal justice system in dealing with young offenders.",b:["Demonstrated a clear understanding of the elements within the criminal trial process","Provided an integrated series of judgements on the extent to which parts of the criminal trial process reflect moral and ethical standards of society","Demonstrated how factors such as fairness, equality and upholding the presumption of innocence provide a measure of moral and ethical standards"],i:["Ensuring the response focuses on the relevant areas of the syllabus addressed in the question","Choosing areas of content that allow in-depth exploration of the syllabus theme"]},
+{y:2019,t:"Crime",k:"Short answer",m:4,q:"Explain the role of the jury in criminal trials.",b:null,i:null},
+{y:2019,t:"Crime",k:"Extended response",m:15,q:"Assess the effectiveness of the criminal investigation process in achieving justice.",b:null,i:null},
+{y:2018,t:"Crime",k:"Short answer",m:4,q:"Describe the defences of duress and necessity.",b:null,i:null},
+{y:2018,t:"Crime",k:"Extended response",m:15,q:"Assess the effectiveness of the criminal trial process in achieving justice for both victims and offenders.",b:null,i:null},
+{y:2017,t:"Crime",k:"Short answer",m:4,q:"Describe the purposes of punishment in the criminal justice system.",b:null,i:null},
+{y:2017,t:"Crime",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses to domestic violence in achieving justice for victims.",b:null,i:null},
+{y:2016,t:"Crime",k:"Short answer",m:4,q:"Outline how a person can be classified as a 'mentally ill person' for the purposes of the criminal justice system and the consequences of this classification.",b:null,i:null},
+{y:2016,t:"Crime",k:"Extended response",m:15,q:"Assess the effectiveness of the criminal justice system in dealing with the issue of domestic violence.",b:null,i:null},
+{y:2015,t:"Crime",k:"Short answer",m:4,q:"Explain the role of the Director of Public Prosecutions (DPP) in the criminal justice system.",b:null,i:null},
+{y:2015,t:"Crime",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses in addressing the issue of cybercrime.",b:null,i:null},
+{y:2014,t:"Crime",k:"Short answer",m:4,q:"Describe the features of an indictable offence and explain the process involved in dealing with an indictable offence.",b:null,i:null},
+{y:2014,t:"Crime",k:"Extended response",m:15,q:"Assess the effectiveness of the criminal justice system in achieving just outcomes for victims of crime.",b:null,i:null},
+// HUMAN RIGHTS
+{y:2025,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe the changes that have taken place over time in the recognition of peace rights as a human right.",b:["Demonstrated knowledge of how the recognition of peace rights has changed over time","Showed the evolution of responsibility and obligation to achieve and maintain peace"],i:["Showing understanding of the key features of peace rights"]},
+{y:2025,t:"Human Rights",k:"Short answer",m:5,q:"Explain how the media can influence changes in human rights.",b:["Demonstrated a clear understanding of the influence the media can apply to human rights by creating awareness, promoting issues, and consequently creating pressure on governments to initiate legislative reforms","Integrated supporting examples to illustrate the influence of the media on changes in human rights, for example, ABC's Four Corners","Wrote in a direct and concise manner while appropriately applying legal concepts and terminology"],i:["Demonstrating an understanding of the impact of the media on human rights","Applying legal terminology and using examples to help demonstrate the relationship between the media and changes in human rights"]},
+{y:2025,t:"Human Rights",k:"Short answer",m:8,q:"Assess the extent to which legal measures effectively protect human rights.",b:["Referred to a range of international and domestic legal measures","Explicitly demonstrated the ways in which legal measures protect human rights","Supported arguments with legal terminology, such as 'state sovereignty' and 'enforceability'"],i:["Explicitly identifying the characteristics of human rights to show understanding","Using the lines provided as a guide for the length of their response","Integrating a clear example throughout the response"]},
+{y:2024,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe the essential qualities of self-determination as a human right.",b:["Demonstrated knowledge of and clearly defined self-determination"],i:["Showing understanding of the essential qualities of self-determination such as the collective right to belong to a group"]},
+{y:2024,t:"Human Rights",k:"Short answer",m:5,q:"Using ONE example, explain the extent to which the Australian Constitution reflects changing social values and ethical standards.",b:["Demonstrated a clear understanding of the framework of the Australian Constitution through discussion of judicial interpretation, referendums, legislative reform, separation of powers, express and implied rights","Made clear arguments and provided well supported examples such as the 2023 Indigenous Voice referendum, 1967 referendum and common law cases such as Lange v ABC [1997] HCA"],i:["Having a clear understanding of the Constitution and its role","Applying legal terminology and using examples to demonstrate the extent to which the Constitution reflects social change"]},
+{y:2024,t:"Human Rights",k:"Short answer",m:8,q:"Discuss the role of state sovereignty in limiting the protection of ONE contemporary human rights issue.",b:["Recognised that state sovereignty gives nation states a range of powers including the power to ratify or ignore international documents, develop legislation, and ignore pressure from other states, the United Nations and NGOs","Clearly specified the relationship between state sovereignty and a human rights issue","Incorporated relevant legal terminology, such as compliance, enforceability and justice"],i:["Moving beyond general statements about state sovereignty","Noting the difference between 'states' in Australian and international contexts","Clearly identifying a relevant contemporary human rights issue"]},
+{y:2023,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe TWO features of human rights.",b:["Demonstrated knowledge of TWO features of human rights such as universal, inalienable"],i:[]},
+{y:2023,t:"Human Rights",k:"Short answer",m:5,q:"Explain the right to universal education as a human right.",b:["Demonstrated knowledge of the right to universal education","Made reference to international documents such as the UDHR and ICESCR to support understanding of universal education"],i:["Having a clear understanding of universal education, beyond a definition","Avoiding general statements about universal education or human rights"]},
+{y:2023,t:"Human Rights",k:"Short answer",m:8,q:"Explain how the High Court of Australia has protected human rights.",b:["Made a clear relationship between the High Court and its protection of human rights in Australia","Integrated supporting evidence such as case law including Dietrich v The Queen"],i:["Expanding on the explanation of how the High Court of Australia protects human rights over time","Moving beyond general statements to answer the question","Using relevant terms and examples such as referring to international documents, legislation or case law"]},
+{y:2023,t:"Human Rights",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses in protecting human rights in relation to ONE contemporary human rights issue.",b:["Demonstrated a comprehensive understanding of the ways in which legal responses protect human rights and aligned this with a relevant contemporary human rights issue","Recognised the importance of broader themes such as the ratification of international law, impact of state sovereignty, the responsiveness of law reform or enforceability","Provided well-supported arguments embedding relevant evidence such as UDHR, Slavery Convention, Migration Act 1958 (Cth), case law (R v Wei Tang)"],i:["Ensuring that an accurate contemporary human rights issue is used","Focusing on legal responses as opposed to non-legal responses","Using relevant terms to support an informed and thorough understanding of legal responses in protecting human rights"]},
+{y:2022,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe the human rights that are explicitly stated in the Australian Constitution.",b:["Demonstrated knowledge of the human rights explicitly stated in the Australian Constitution, for example, the right to vote, freedom of religion"],i:["Being familiar with the human rights explicitly stated in the Australian Constitution"]},
+{y:2022,t:"Human Rights",k:"Short answer",m:5,q:"Explain the role of non-government organisations (NGOs) in the promotion of human rights.",b:["Provided a clear understanding of the role of some non-government organisations (NGOs) in the promotion of human rights"],i:["Avoiding general statements about NGOs or human rights and being able to refer to actual examples of the impact of some NGOs","Having a clear understanding of NGOs","Avoiding the use of the media as an example of an NGO"]},
+{y:2022,t:"Human Rights",k:"Short answer",m:8,q:"Explain the development over time of ONE human right.",b:["Demonstrated a clear understanding of one human right","Made a clear relationship between a human right and its development to become recognised and supported","Integrated supporting evidence of the development over time including the development of legislation and case law"],i:["Expanding on the explanation of recognition over time to ensure the relationship between the human right and its development is evident","Using relevant terms and examples to support a clear understanding of the human right and its development over time"]},
+{y:2022,t:"Human Rights",k:"Extended response",m:15,q:"'The United Nations (UN) is the most important mechanism for the protection of human rights.' Assess this statement.",b:["Demonstrated a comprehensive and detailed understanding of the role of the United Nations (UN) in protecting human rights","Identified and provided succinct and well-supported reasons for and/or against the statement using relevant international and/or domestic examples","Recognised the importance of broader themes such as the ratification of international law and the implications of state sovereignty"],i:["Moving beyond providing general information or a summary of human rights law or contemporary human rights issues","Providing a discussion on the reasons for and/or against the statement rather than providing overall judgements","Using relevant terminology such as enforceability, sovereignty, accountability"]},
+{y:2021,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe the characteristics of ONE group whose rights have been recognised.",b:["Provided a clear definition of human rights including the use of the relevant characteristics such as inherent, inalienable, and universal"],i:["Avoiding the use of general statements, for example, 'human rights are given to us because we are human'"]},
+{y:2021,t:"Human Rights",k:"Short answer",m:5,q:"Explain the role of the International Criminal Court (ICC) in protecting human rights.",b:["Demonstrated a thorough understanding of what an intergovernmental organisation (IGO) is and the role IGOs have in relation to the enforcement of human rights","Used a relevant example to support the ways in which IGOs enforce human rights"],i:["Understanding the distinction between an IGO and a non-government organisation (NGO)","Distinguishing between 'enforcement' and 'promotion' of human rights"]},
+{y:2021,t:"Human Rights",k:"Short answer",m:8,q:"Assess how effectively international law addresses ONE contemporary human rights issue.",b:["Demonstrated a clear understanding of the relationship between state sovereignty and human rights","Recognised both positive and negative relationships between state sovereignty and human rights","Integrated examples such as Australia (Human Trafficking/Refugees), North Korea (Non-Proliferation Treaty), USA (Right to life)"],i:["Expanding on the example/s used to ensure they demonstrate the relationship between state sovereignty and human rights","Moving beyond general statements to answer the question"]},
+{y:2021,t:"Human Rights",k:"Extended response",m:15,q:"Assess the effectiveness of legal and non-legal responses in addressing ONE contemporary human rights issue.",b:["Demonstrated a thorough understanding of a broad range of relevant Australian legal responses including legislation, the constitution and common law decisions","Provided succinct and well-supported arguments either for and/or against effective Australian legal responses using relevant examples","Recognised the importance of broader themes such as the ratification of international law and the implications of state sovereignty","Integrated a variety of legal responses such as express and implied rights in the Constitution (e.g. Dietrich v The Queen 1992) and statutory bodies like the Australian Human Rights Commission"],i:["Providing a discussion on the effectiveness with arguments for and/or against rather than providing overall judgement statements","Focusing on legal responses as opposed to non-legal responses","Using relevant terms to support an informed and thorough understanding of domestic legal responses"]},
+{y:2020,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe TWO features of human rights.",b:["Provided a clear link between the ICCPR and the contribution it has made to the development of human rights","Identified internationally recognised rights included in the ICCPR such as suffrage, education and free speech"],i:["Demonstrating an understanding of the relationship between the terms 'contribution' and 'development' in the context of the question"]},
+{y:2020,t:"Human Rights",k:"Short answer",m:5,q:"Explain the role of intergovernmental organisations (IGOs) in the promotion of human rights.",b:["Demonstrated a thorough understanding of what an intergovernmental organisation (IGO) is and the role IGOs have in relation to the enforcement of human rights","Used a relevant example to support the ways in which IGOs enforce human rights"],i:["Understanding the distinction between an IGO and a non-government organisation (NGO)","Distinguishing between 'enforcement' and 'promotion' of human rights"]},
+{y:2020,t:"Human Rights",k:"Short answer",m:8,q:"Explain how state sovereignty can limit the protection of human rights.",b:["Demonstrated a detailed understanding of international human rights law including the ICCPR, ICESCR, Geneva Conventions, Convention on the Rights of the Child (CROC) and various other treaties","Developed an informed judgement as to the extent of compliance with international human rights law","Identified examples of compliance and non-compliance such as China (Uighur Muslims), Australia (Human Trafficking/Refugees) and North Korea (Non-Proliferation Treaty)"],i:["Making informed judgements by referencing relevant examples of human rights law compliance or non-compliance","Referencing the challenge of enforcement when nations have state sovereignty","Referring to relevant human rights law beyond the Universal Declaration of Human Rights"]},
+{y:2020,t:"Human Rights",k:"Extended response",m:15,q:"Assess the effectiveness of legal and non-legal responses in addressing ONE contemporary human rights issue.",b:["Demonstrated a detailed understanding of compliance and challenges within international human rights law","Focused on the extent to which compliance can be difficult to achieve through the use of relevant examples","Recognised the importance of ratification and enactment into domestic legislation to ensure compliance"],i:["Making informed judgements by referencing relevant examples of human rights law compliance or non-compliance","Including information beyond general statements or summaries of international human rights law"]},
+{y:2019,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe TWO categories of human rights.",b:null,i:null},
+{y:2019,t:"Human Rights",k:"Short answer",m:5,q:"Explain how treaties are created and enforced under international law.",b:null,i:null},
+{y:2019,t:"Human Rights",k:"Short answer",m:8,q:"Explain how domestic legislation has protected human rights in Australia.",b:null,i:null},
+{y:2019,t:"Human Rights",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal and non-legal responses in addressing ONE contemporary human rights issue.",b:null,i:null},
+{y:2018,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe the rights of TWO groups recognised in international human rights law.",b:null,i:null},
+{y:2018,t:"Human Rights",k:"Short answer",m:5,q:"Explain the role of United Nations (UN) treaty bodies in the protection of human rights.",b:null,i:null},
+{y:2018,t:"Human Rights",k:"Short answer",m:8,q:"Explain how international customary law has developed to protect human rights.",b:null,i:null},
+{y:2018,t:"Human Rights",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in addressing ONE contemporary human rights issue.",b:null,i:null},
+{y:2017,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe TWO of the rights contained in the Universal Declaration of Human Rights (UDHR).",b:null,i:null},
+{y:2017,t:"Human Rights",k:"Short answer",m:5,q:"Explain the role of non-government organisations (NGOs) in the promotion of human rights.",b:null,i:null},
+{y:2017,t:"Human Rights",k:"Short answer",m:8,q:"Explain how the High Court of Australia has contributed to the recognition of human rights.",b:null,i:null},
+{y:2017,t:"Human Rights",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal and non-legal responses in addressing ONE contemporary human rights issue.",b:null,i:null},
+{y:2016,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe TWO formal sources of human rights.",b:null,i:null},
+{y:2016,t:"Human Rights",k:"Short answer",m:5,q:"Explain how the United Nations responds to human rights abuses.",b:null,i:null},
+{y:2016,t:"Human Rights",k:"Short answer",m:8,q:"Explain the role played by the media in promoting human rights.",b:null,i:null},
+{y:2016,t:"Human Rights",k:"Extended response",m:15,q:"Evaluate the effectiveness of both legal and non-legal responses in addressing ONE contemporary human rights issue.",b:null,i:null},
+{y:2015,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe the characteristics of human rights.",b:null,i:null},
+{y:2015,t:"Human Rights",k:"Short answer",m:5,q:"Explain the role of the United Nations Human Rights Council in the promotion of human rights.",b:null,i:null},
+{y:2015,t:"Human Rights",k:"Short answer",m:8,q:"Explain how Australia has responded to international human rights obligations.",b:null,i:null},
+{y:2015,t:"Human Rights",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in addressing ONE contemporary human rights issue.",b:null,i:null},
+{y:2014,t:"Human Rights",k:"Short answer",m:2,q:"Identify and describe TWO of the generations of human rights.",b:null,i:null},
+{y:2014,t:"Human Rights",k:"Short answer",m:5,q:"Explain the role of courts in the protection of human rights in Australia.",b:null,i:null},
+{y:2014,t:"Human Rights",k:"Short answer",m:8,q:"Explain how international mechanisms promote and protect human rights.",b:null,i:null},
+{y:2014,t:"Human Rights",k:"Extended response",m:15,q:"Assess the effectiveness of legal and non-legal responses in addressing ONE contemporary human rights issue.",b:null,i:null},
+// FAMILY
+{y:2025,t:"Family",k:"Extended response",m:15,q:"To what extent does non-compliance with family law hinder the effectiveness of the law?",b:["Demonstrated a clear understanding of the federal and state legal frameworks, including legislation such as the Family Law Act 1975 (Cth) and the Crimes (Domestic and Personal Violence) Act 2007 (NSW)","Explained, supported by evidence, the nature and impact of non-compliance in areas such as parenting orders, child maintenance and domestic violence","Made clear and well-supported judgments about the extent to which non-compliance hinders the overall effectiveness of the law","Showed an understanding of effectiveness criteria, such as enforceability, accessibility, protection of rights and just outcomes"],i:["Defining non-compliance clearly within the specific context of family law","Avoiding confusion between non-compliance (failure to follow the law) with limitations in the law","Providing a broad range of examples of non-compliance, rather than focusing on one issue","Integrating sources and explaining their relevance, purpose, and significance to the argument"]},
+{y:2025,t:"Family",k:"Extended response",m:15,q:"Assess the relationship between changing community values and just outcomes in family law.",b:["Defined key concepts clearly, such as 'community values' and 'just outcomes'","Recognised that family law evolves in response to social change, often influenced by shifts in community attitudes","Provided relevant examples, including issues related to same-sex families, surrogacy and assisted reproductive technologies and domestic violence","Explained the role of non-government organisations in addressing just outcomes and responding to changing community values"],i:["Ensuring the response directly answers the question rather than providing general or pre-prepared responses","Selecting content to clearly demonstrate how community values have changed over time","Integrating a range of sources including case law, legislation, and inquiries such as those conducted by the Australian Law Reform Commission (ALRC)"]},
+{y:2024,t:"Family",k:"Extended response",m:15,q:"Assess the role of state and federal governments in protecting the rights of family members.",b:["Clearly differentiated between jurisdictions of state and federal governments in family law matters","Highlighted the governments' protection of family members' rights through legislation such as marriage laws, child protection mechanisms and the Family Law Act 1975 (Cth)","Provided an informed analysis of government responses by drawing out implications on the rights of family members such as enforceability, accessibility and just outcomes","Discussed the collaboration between federal and state governments to advocate for family rights, such as in the development of national frameworks on family violence"],i:["Providing clarity about the responsibilities of state and federal governments","Incorporating examples to illustrate how government responses have evolved in protecting family members' rights","Drawing out a range of implications, such as challenges and gaps which provide barriers to rights being realised"]},
+{y:2024,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses to issues relating to surrogacy and birth technologies.",b:["Demonstrated knowledge of existing legal frameworks including the Surrogacy Act 2010 (NSW) and the Assisted Reproductive Technology Act 2007 (NSW)","Discussed the extent to which legal responses attempt to balance the rights of intended parents, surrogates, and children born through assisted reproductive technologies","Provided a judgement on a range of legal responses, including courts in adjudicating on surrogacy and birth technology disputes"],i:["Exploring specific legal provisions and common law cases such as the Family Law Act 1975 (Cth) and cases dealing with parentage, such as Masson v Parsons [2019] HCA","Comparing domestic and international responses to surrogacy and the challenges in upholding rights"]},
+{y:2023,t:"Family",k:"Extended response",m:15,q:"Evaluate how the law has responded to changing concepts of parental responsibility.",b:["Engaged with all components of the question with clear, informed judgements","Demonstrated depth of knowledge around family law issues, such as same-sex relationships, surrogacy, birth technologies, care and protection of children, divorce and domestic violence","Understood the role that law reform plays in responding to society's changing views about parental responsibility","Integrated a range of legal terms and concepts such as best interests of the child, meaningful relationships and presumption of parentage"],i:["Providing clear links between family law issues and parental responsibilities","Using a range of relevant examples such as the Family Law Act 1975 (Cth) and its reforms, shared-parental responsibility legislation and the Status of Children Act 1996 (NSW)","Logically sequencing arguments to demonstrate an understanding of family law issues holistically"]},
+{y:2023,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of legal measures in protecting victims of domestic violence.",b:["Engaged with all components of the question to demonstrate an understanding of how the law protects victims of domestic violence","Provided a thorough assessment of legal measures in place to protect victims including police powers and legislation","Made an informed judgement of the legal measures, such as enforceability, accessibility and safety whilst integrating relevant examples","Explored the impact of legal reforms and changes over time considering their influence on victim protection"],i:["Engaging more holistically with the question to address how legal responses protect victims rather than simply outlining legal responses to domestic violence","Making links between the law and victim protection and providing relevant statistics and cases to illustrate"]},
+{y:2022,t:"Family",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in achieving just outcomes for family members.",b:null,i:null},
+{y:2022,t:"Family",k:"Extended response",m:15,q:"Assess the extent to which the law has responded to changing family structures.",b:null,i:null},
+{y:2021,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses in protecting the rights of children.",b:["Meaningfully assessed how specific legal measures respond to change to protect family members","Clearly defined the notion of 'family members' with reference to a range of relevant examples such as legislation, cases, media, international instruments and statistics","Developed a well-structured response that makes consistent judgements"],i:["Providing analysis of specific examples of dispute resolution processes rather than a general assessment","Exploring and defining the concept of justice based on evidence","Engaging with the extent to which justice has been achieved for family members such as children, partners or parents"]},
+{y:2021,t:"Family",k:"Extended response",m:15,q:"Evaluate the effectiveness of the law in responding to domestic violence.",b:["Analysed how specific court processes and dispute resolution mechanisms may achieve justice by applying relevant legal terms, concepts and examples","Highlighted differences in the extent to which courts and dispute resolution methods achieve justice","Developed a well-reasoned argument addressing the need for dispute resolution within family law alongside the use of the family court system to achieve justice"],i:["Providing analysis of specific examples of dispute resolution processes, such as Family Dispute Resolution, rather than a general assessment","Engaging with the extent to which justice has been achieved for family members such as children, partners or parents"]},
+{y:2020,t:"Family",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in achieving just outcomes in family disputes.",b:null,i:null},
+{y:2020,t:"Family",k:"Extended response",m:15,q:"Assess the extent to which the law has responded to changing social values in relation to family.",b:null,i:null},
+{y:2019,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of the legal system in protecting the rights of children in cases involving parental disputes.",b:null,i:null},
+{y:2019,t:"Family",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses to issues arising from the use of surrogacy and assisted reproductive technology.",b:null,i:null},
+{y:2018,t:"Family",k:"Extended response",m:15,q:"Evaluate the extent to which the law balances the rights and responsibilities of parents and children.",b:null,i:null},
+{y:2018,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses to domestic violence.",b:null,i:null},
+{y:2017,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of the law in responding to family violence.",b:null,i:null},
+{y:2017,t:"Family",k:"Extended response",m:15,q:"Evaluate the extent to which the law has changed to reflect changing values in relation to the rights and responsibilities of parents.",b:null,i:null},
+{y:2016,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses in achieving just outcomes when relationships break down.",b:null,i:null},
+{y:2016,t:"Family",k:"Extended response",m:15,q:"Evaluate the extent to which the law protects the rights of children in situations involving surrogacy and birth technologies.",b:null,i:null},
+{y:2015,t:"Family",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in achieving just outcomes for those involved in family disputes.",b:null,i:null},
+{y:2015,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses to the issue of family violence.",b:null,i:null},
+{y:2014,t:"Family",k:"Extended response",m:15,q:"Assess the effectiveness of the law in recognising and responding to changing family structures.",b:null,i:null},
+{y:2014,t:"Family",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in protecting the rights of children.",b:null,i:null},
+// WORLD ORDER
+{y:2025,t:"World Order",k:"Extended response",m:15,q:"To what extent does non-compliance with international law create challenges for achieving world order?",b:["Demonstrated an understanding of the law concerning world order relevant to the question","Engaged with the statement within the question by developing an informed judgment about non-compliance and the challenges that are faced","Included a range of examples from international instruments (Nuclear Non-Proliferation Treaty, Treaty on the Prohibition of Nuclear Weapons, Rome Statute, UN Charter), media articles, documents and expert opinions","Integrated relevant case studies, such as Ukraine, South China Sea or Sudan to illustrate challenges to the effectiveness of the law"],i:["Developing knowledge of the UN and its organs and the effectiveness of international courts such as the ICC, and international instruments","Avoiding references to issues such as environmental law or domestic issues in Australia that do not relate to world order"]},
+{y:2025,t:"World Order",k:"Extended response",m:15,q:"Assess the relationship between changing community values and just outcomes for world order.",b:["Demonstrated an understanding of the interrelationship between changing community values and just outcomes in relation to world order","Provided informed judgments drawing on relevant evidence from a range of sources including expert opinions","Integrated a range of case studies, such as Ukraine, Libya, Syria, East Timor and the South China Sea"],i:["Demonstrating knowledge and understanding from a range of content areas and providing greater links to the question","Expressing a judgement, rather than describing cases studied","Ensuring relevant contemporary issues are selected that relate to the question"]},
+{y:2024,t:"World Order",k:"Extended response",m:15,q:"Assess the role of Australia's federal government in responding to contemporary world order issues.",b:["Demonstrated an understanding of the role of Australia's federal government in promoting and maintaining world order through contributions to the United Nations, implementation of international instruments and decisions made by international courts","Engaged with the question by developing an informed analysis that draws out the implications and relationships of Australia's government and their role in world order mechanisms","Supported analysis with a variety of evidence such as nuclear threat, wars in Eastern Europe, conflicts in the Middle East and Australia's relationship with world powers and IGOs"],i:["Developing knowledge of Australia's contribution to international relationships, both in our region and on a global scale","Providing evidence of legal responses and issues where Australia plays a role in maintaining peace and security","Avoiding references to non-world order issues such as environmental law or human rights"]},
+{y:2024,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses to BOTH the Responsibility to Protect (R2P) and the rules of conduct of hostilities.",b:["Made informed judgements supported by evidence of the extent legal responses establish the Responsibility to Protect (R2P) and the rules regarding the conduct of hostilities","Demonstrated an understanding of the structure and elements of each issue such as the three pillars of R2P and options for intervention; the Geneva Conventions, the Hague Conventions and the role of relevant courts","Integrated a range of examples such as Libya, Syria, Ukraine, Palestine, East Timor, Afghanistan and Yemen"],i:["Developing specific knowledge of the two issues embedded in the question instead of broad legal responses","Avoiding a narration of cases involving overseas conflict which move away from the question and a judgement","Ensuring both issues are addressed in the response"]},
+{y:2023,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal processes in addressing barriers to achieving global environmental protection.",b:["Clearly referenced legal processes, for example UNGA and conventions that create treaties and protocols through consensus and ratification such as the Paris Agreement, including the role of the ICJ","Clearly identified barriers such as state sovereignty, economic and political barriers","Integrated argument with relevant evidence, such as the success of the Montreal Protocol or limitations of ICJ due to state sovereignty"],i:["Explaining the legal processes that address barriers rather than simply listing and describing treaties, conventions or protocols","Explaining state sovereignty as a barrier to the protection of the global environment and supporting this with evidence","Building an informed argument supported by evidence rather than adding it to the beginning and end of each paragraph"]},
+{y:2023,t:"World Order",k:"Extended response",m:15,q:"Assess the role of the United Nations and other organisations in promoting and achieving global environmental protection.",b:["Clearly identified and explained the role of the UN and other organisations (IGOs, NGOs, media) in promoting and achieving environmental protection","Made a judgement of value regarding promotion and achievement by separating the two and providing specific evidence","Explained the role of state sovereignty as a limitation to achieving environmental protection and integrating this into the argument"],i:["Making a judgement of value and supporting the judgement with relevant evidence","Maintaining a sustained judgement throughout the response, rather than adding a statement to the beginning or end of each paragraph","Integrating relevant evidence to suit the needs of the question"]},
+{y:2022,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in achieving world order.",b:null,i:null},
+{y:2022,t:"World Order",k:"Extended response",m:15,q:"Assess the extent to which world order is maintained through the use of international legal mechanisms.",b:null,i:null},
+{y:2021,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal and non-legal responses in achieving world order in relation to ONE conflict or issue.",b:["Clearly identified and showed considerable understanding of courts such as the International Court of Justice (ICJ) and conferences such as various Conference of the Parties (COP)","Made logical and qualified judgements of the extent to which courts and conferences protect the global environment","Integrated contemporary examples throughout the response to support an informed judgement"],i:["Avoiding falling into the 'narrative trap' where the response tells a story and does not provide a supported argument","Being able to make a judgement about both courts and conferences, not just one","Referencing both international and domestic courts and conferences","Integrating relevant and contemporary examples, specifically cases and media references"]},
+{y:2021,t:"World Order",k:"Extended response",m:15,q:"Assess the role of the United Nations in maintaining world order.",b:["Identified and showed considerable understanding of legal measures, specifically courts, conferences, legislation, and the United Nations at both a domestic and international level","Integrated a range of legal measures to address the question, for example, the International Court of Justice, Rio Declaration, Kyoto Protocol, The Paris Agreement, Glasgow Climate Change Conference","Made a sustained judgement that integrated the statement and relevant examples, especially cases, throughout the response"],i:["Referring to the statement throughout the response, rather than only in the introduction and conclusion","Providing a balanced and informed judgement","Focusing on legal measures to address the question"]},
+{y:2020,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal responses in achieving world order in relation to ONE contemporary conflict or situation.",b:["Identified and provided a detailed and supported commentary on the use of legal processes at both international and domestic level to address issues","Clearly identified and named threats to world order and linked examples to evidence"],i:["Ensuring responses move beyond narrating conflicts to provide sustained judgements","Using examples from international instruments, cases and media to support judgements"]},
+{y:2020,t:"World Order",k:"Extended response",m:15,q:"Assess the role of non-legal responses in achieving world order in relation to ONE contemporary conflict or situation.",b:["Demonstrated an understanding of the role of non-legal responses such as NGOs, media, and diplomatic efforts in achieving world order","Supported arguments with evidence relating to specific conflicts or situations","Made sustained judgements about the effectiveness of non-legal responses"],i:["Moving beyond description of non-legal responses to assess their effectiveness","Linking non-legal responses to the achievement, or failure to achieve, world order"]},
+{y:2019,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal and non-legal responses in achieving world order in relation to ONE conflict or situation.",b:null,i:null},
+{y:2019,t:"World Order",k:"Extended response",m:15,q:"Assess the role of the United Nations in promoting and maintaining world order.",b:null,i:null},
+{y:2018,t:"World Order",k:"Extended response",m:15,q:"Assess the role of the United Nations in promoting and maintaining world order.",b:null,i:null},
+{y:2018,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal and non-legal responses in achieving world order in relation to ONE issue or conflict.",b:null,i:null},
+{y:2017,t:"World Order",k:"Extended response",m:15,q:"Assess the effectiveness of the United Nations in maintaining world order.",b:null,i:null},
+{y:2017,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of legal and non-legal responses in achieving world order in relation to ONE issue or conflict.",b:null,i:null},
+{y:2016,t:"World Order",k:"Extended response",m:15,q:"Evaluate the role of the United Nations in achieving world order in relation to ONE contemporary conflict or issue.",b:null,i:null},
+{y:2016,t:"World Order",k:"Extended response",m:15,q:"Assess the effectiveness of legal responses in achieving world order in relation to ONE contemporary conflict or issue.",b:null,i:null},
+{y:2015,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of the United Nations in achieving world order.",b:null,i:null},
+{y:2015,t:"World Order",k:"Extended response",m:15,q:"Assess the effectiveness of legal and non-legal responses in achieving world order in relation to ONE contemporary conflict or situation.",b:null,i:null},
+{y:2014,t:"World Order",k:"Extended response",m:15,q:"Evaluate the effectiveness of the United Nations in promoting and maintaining world order.",b:null,i:null},
+{y:2014,t:"World Order",k:"Extended response",m:15,q:"Assess the effectiveness of legal and non-legal responses in achieving world order in relation to ONE contemporary conflict or situation.",b:null,i:null},
+];
+const TOPICS=["All","Crime","Human Rights","Family","World Order"];
+const PILL={Crime:"pill-crime","Human Rights":"pill-hr",Family:"pill-family","World Order":"pill-world"};
+let activeTopic="All",activeYear="all",activeType="all",currentQ=null,seenSet=new Set();
+let timerSec=0,timerRunning=false,timerInterval=null;
+function pool(){return Q.filter(q=>{if(activeTopic!=="All"&&q.t!==activeTopic)return false;if(activeYear!=="all"&&q.y!==parseInt(activeYear))return false;if(activeType!=="all"){if(activeType==="Extended"&&!q.k.startsWith("Extended"))return false;if(activeType==="Short answer"&&q.k!=="Short answer")return false;}return true;});}
+function renderTabs(){const c=document.getElementById("topic-tabs");c.innerHTML="";TOPICS.forEach(t=>{const b=document.createElement("button");b.className="tab"+(t===activeTopic?" active":"");b.textContent=t;b.onclick=()=>{activeTopic=t;seenSet.clear();renderTabs();populateYears();nextQuestion();};c.appendChild(b);});}
+function populateYears(){const sel=document.getElementById("year-select"),cur=sel.value;const years=[...new Set(Q.filter(q=>activeTopic==="All"||q.t===activeTopic).map(q=>q.y))].sort((a,b)=>b-a);sel.innerHTML='<option value="all">All years</option>';years.forEach(y=>{const o=document.createElement("option");o.value=y;o.textContent=y;sel.appendChild(o);});if(years.includes(parseInt(cur)))sel.value=cur;}
+function nextQuestion(){hideFeedback();document.getElementById("student-answer").value="";updateWordCount();const p=pool();if(!p.length){document.getElementById("q-card-wrap").innerHTML='<div class="empty">No questions match your filters.</div>';updateProgress();return;}rebuildCard();let unseen=p.filter(q=>!seenSet.has(Q.indexOf(q)));if(!unseen.length){seenSet.clear();unseen=p;}const q=unseen[Math.floor(Math.random()*unseen.length)];seenSet.add(Q.indexOf(q));currentQ=q;document.getElementById("q-pill").className="topic-pill "+PILL[q.t];document.getElementById("q-pill").textContent=q.t;document.getElementById("q-year").textContent=q.y+" HSC";document.getElementById("q-type").textContent=q.k;document.getElementById("q-marks").textContent=q.m+" mark"+(q.m!==1?"s":"");document.getElementById("q-text").textContent=q.q;const card=document.getElementById("q-card");card.style.animation="none";card.offsetHeight;card.style.animation="";updateProgress();resetTimer();}
+function rebuildCard(){if(!document.getElementById("q-card")){document.getElementById("q-card-wrap").innerHTML='<div class="q-card" id="q-card"><div class="q-card-top"><span class="topic-pill" id="q-pill"></span><div class="q-meta"><span class="year-lbl" id="q-year"></span><span class="q-type-lbl" id="q-type"></span><span class="marks-chip" id="q-marks"></span></div></div><div class="q-card-body"><p class="q-text" id="q-text"></p><p class="nesa-note">Source: <a href="https://www.nsw.gov.au/education-and-training/nesa/curriculum/hsc-exam-papers/legal-studies" target="_blank">NESA HSC Legal Studies Exam Papers</a></p></div></div>';}}
+function markSeen(){if(currentQ)seenSet.add(Q.indexOf(currentQ));updateProgress();nextQuestion();}
+function resetSeen(){seenSet.clear();updateProgress();}
+function updateProgress(){const p=pool(),seen=p.filter(q=>seenSet.has(Q.indexOf(q))).length,total=p.length;document.getElementById("progress-frac").textContent=seen+" / "+total;document.getElementById("progress-fill").style.width=(total?Math.round(seen/total*100):0)+"%";document.getElementById("progress-text").textContent="Questions seen — "+(activeTopic==="All"?"all topics":activeTopic);document.getElementById("stat-total").textContent=Q.length;}
+function toggleTimer(){if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById("timer-start-btn").textContent="Resume";}else{timerRunning=true;document.getElementById("timer-start-btn").textContent="Pause";timerInterval=setInterval(()=>{timerSec++;updateTimerDisplay();},1000);}}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSec=0;document.getElementById("timer-start-btn").textContent="Start";updateTimerDisplay();}
+function updateTimerDisplay(){const m=Math.floor(timerSec/60),s=timerSec%60;const el=document.getElementById("timer-display");el.textContent=m+":"+(s<10?"0":"")+s;el.className="timer-display"+(timerSec>=600?" warn":"");}
+function updateWordCount(){const w=document.getElementById("student-answer").value.trim().split(/\s+/).filter(x=>x).length;document.getElementById("word-count").textContent=w+" word"+(w!==1?"s":"");}
+function clearAnswer(){document.getElementById("student-answer").value="";updateWordCount();hideFeedback();}
+function hideFeedback(){document.getElementById("nesa-reveal").className="nesa-reveal";document.getElementById("nesa-content").innerHTML="";}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function listItems(arr){if(!arr||!arr.length)return "";return "<ul>"+arr.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ul>";}
+function showFeedback(){
+  if(!currentQ)return;
+  const reveal=document.getElementById("nesa-reveal"),content=document.getElementById("nesa-content");
+  const y=currentQ.y,b=currentQ.b,i=currentQ.i;
+  const mgPath=MG[y]||"";
+  const mgLink=mgPath?MG_BASE+mgPath:"";
+  let html="";
+  if(b&&b.length){html+='<div class="fb-section"><div class="fb-heading green">&#10003; In better responses, students were able to:</div><div class="fb-content">'+listItems(b)+'</div></div>';}
+  if(i&&i.length){html+='<div class="fb-section"><div class="fb-heading amber">&#9651; Areas for students to improve:</div><div class="fb-content">'+listItems(i)+'</div></div>';}
+  if(!b&&!i){html+='<p class="no-feedback">Detailed marking centre feedback for this question is available in the NESA marking guidelines below.</p>';}
+  html+='<div class="fb-links"><a class="fb-link" href="'+BASE+y+'" target="_blank">&#128196; '+y+' Exam Pack (NESA)</a>';
+  if(mgLink)html+='<a class="fb-link" href="'+mgLink+'" target="_blank">&#128203; '+y+' Marking Guidelines (PDF)</a>';
+  html+='</div>';
+  content.innerHTML=html;
+  reveal.className="nesa-reveal open";
+  reveal.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+document.getElementById("year-select").addEventListener("change",function(){activeYear=this.value;seenSet.clear();nextQuestion();});
+document.getElementById("type-select").addEventListener("change",function(){activeType=this.value;seenSet.clear();nextQuestion();});
+renderTabs();populateYears();nextQuestion();
+
+</script>
+</body>
+</html>
